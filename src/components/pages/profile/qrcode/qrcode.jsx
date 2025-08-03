@@ -1,17 +1,22 @@
 "use client";
 
-import React from "react";
-import { Modal, Box, Typography, IconButton } from "@mui/material";
-import { X } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Box, IconButton, Modal, Typography } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useProfileStore } from "@/store/pages/profile/profile/store-profile";
 import { QRCodeCanvas } from "qrcode.react";
 
 export default function QrCodeModal({ open, onClose }) {
   const { info } = useProfileStore();
-  
+
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const qrValue = info
-    ? `User Name: ${info.userName}\nfirts name: ${info.firstName}\ngender: ${info.gender}\nAbout: ${info.about}`
+    ? `https://clone-instagram-tau.vercel.app/profile/${encodeURIComponent(info.id)}`
     : "";
 
   return (
@@ -36,14 +41,18 @@ export default function QrCodeModal({ open, onClose }) {
         <IconButton
           onClick={onClose}
           sx={{ alignSelf: "flex-end", mb: 1 }}
-          aria-label="close"
+          aria-label="Закрыть"
         >
-          <X />
+          <CloseIcon />
         </IconButton>
         <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
           Ваш QR-код
         </Typography>
-        <QRCodeCanvas value={qrValue} size={200} />
+        {isClient && qrValue ? (
+          <QRCodeCanvas value={qrValue} size={200} />
+        ) : (
+          <Typography color="text.secondary">Загрузка...</Typography>
+        )}
       </Box>
     </Modal>
   );
